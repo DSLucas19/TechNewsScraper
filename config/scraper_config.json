@@ -1,0 +1,102 @@
+{
+    "reddit": {
+        "enabled": false,
+        "method": "api",
+        "subreddits": [
+            "datascience",
+            "MachineLearning",
+            "learnmachinelearning",
+            "scholarships",
+            "ApplyingToCollege",
+            "gradadmissions",
+            "datasets",
+            "ArtificialInteligence"
+        ],
+        "sort_by": "new",
+        "time_filter": "week",
+        "max_posts_per_subreddit": 50,
+        "delay_between_requests": 2
+    },
+    "fintech_news": {
+        "enabled": true,
+        "method": "beautifulsoup",
+        "base_url": "https://fintechnews.sg/category/vietnam/",
+        "pagination": true,
+        "max_pages": 5,
+        "delay_between_requests": 3
+    },
+    "scholarships_com": {
+        "enabled": true,
+        "method": "selenium",
+        "base_url": "https://www.scholarships.com/financial-aid/college-scholarships/scholarships-by-major/",
+        "search_terms": [
+            "data-science",
+            "computer-science",
+            "artificial-intelligence"
+        ],
+        "max_results": 100,
+        "delay_between_requests": 4
+    },
+    "fastweb": {
+        "enabled": true,
+        "method": "selenium",
+        "base_url": "https://www.fastweb.com/college-scholarships/scholarships-by-major",
+        "categories": [
+            "computer-science",
+            "engineering",
+            "stem"
+        ],
+        "max_results": 100,
+        "delay_between_requests": 4
+    },
+    "arxiv": {
+        "enabled": true,
+        "method": "api",
+        "categories": [
+            "cs.AI",
+            "cs.LG",
+            "stat.ML",
+            "cs.CV",
+            "cs.CL"
+        ],
+        "max_results_per_category": 30,
+        "sort_by": "submittedDate",
+        "sort_order": "descending"
+    },
+    "ybox_vn": {
+        "enabled": true,
+        "method": "selenium",
+        "base_url": "https://ybox.vn/hoc-bong",
+        "max_pages": 10,
+        "delay_between_requests": 3
+    },
+    "vietgenius_vn": {
+        "enabled": true,
+        "method": "beautifulsoup",
+        "base_url": "https://vietgenius.vn/",
+        "sections": [
+            "hoc-bong",
+            "cuoc-thi"
+        ],
+        "max_pages": 5,
+        "delay_between_requests": 3
+    },
+    "youth_com_vn": {
+        "enabled": true,
+        "method": "beautifulsoup",
+        "base_url": "https://youth.com.vn/",
+        "categories": [
+            "giao-duc",
+            "cong-nghe"
+        ],
+        "max_pages": 5,
+        "delay_between_requests": 3
+    },
+    "hannahed": {
+        "enabled": true,
+        "method": "selenium",
+        "base_url": "https://hannahed.co/scholarships",
+        "max_items": 100,
+        "delay_between_requests": 3
+    }
+}

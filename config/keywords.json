@@ -1,0 +1,56 @@
+{
+  "scholarships": {
+    "en": [
+      "scholarship", "scholarships", "fellowship", "grant", "financial aid",
+      "tuition", "stipend", "bursary", "funding opportunity", "study abroad",
+      "free tuition", "fully funded", "merit scholarship"
+    ],
+    "vi": [
+      "học bổng", "hoc bong", "tài trợ học tập", "học phí miễn phí",
+      "cơ hội du học", "học bổng toàn phần"
+    ]
+  },
+  "data_science": {
+    "en": [
+      "data science", "data scientist", "data analytics", "big data",
+      "data mining", "data engineering", "business intelligence", "analytics",
+      "data analysis", "predictive analytics", "statistical analysis"
+    ],
+    "vi": [
+      "khoa học dữ liệu", "phân tích dữ liệu", "dữ liệu lớn",
+      "kỹ sư dữ liệu"
+    ]
+  },
+  "ai_ml": {
+    "en": [
+      "artificial intelligence", "AI", "machine learning", "ML", 
+      "deep learning", "neural network", "NLP", "natural language processing",
+      "computer vision", "reinforcement learning", "LLM", "large language model",
+      "generative AI", "GPT", "transformer", "CNN", "RNN"
+    ],
+    "vi": [
+      "trí tuệ nhân tạo", "học máy", "học sâu", "mạng neural"
+    ]
+  },
+  "it_tech": {
+    "en": [
+      "information technology", "IT", "software engineering", "programming",
+      "python", "cloud computing", "DevOps", "cybersecurity", "web development",
+      "software development", "computer science", "CS", "tech", "technology"
+    ],
+    "vi": [
+      "công nghệ thông tin", "lập trình", "phát triển phần mềm",
+      "khoa học máy tính"
+    ]
+  },
+  "competitions": {
+    "en": [
+      "competition", "contest", "hackathon", "challenge", "kaggle",
+      "datathon", "code challenge", "coding competition", "code jam",
+      "programming contest", "tech challenge"
+    ],
+    "vi": [
+      "cuộc thi", "hackathon", "thử thách", "thi lập trình"
+    ]
+  }
+}

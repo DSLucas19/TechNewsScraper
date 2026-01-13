@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Scraper Dashboard</title>
+
+    <!-- KaTeX for LaTeX math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"
+        integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8"
+        crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+        integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05"
+        crossorigin="anonymous"></script>
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            margin-top: 5px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Filters */
+        .filters {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            color: #a0a0a0;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        select,
+        input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e0e0e0;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .news-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .news-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .source-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            color: #a0a0a0;
+        }
+
+        .news-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .news-description {
+            color: #b0b0b0;
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .category-tag {
+            background: rgba(102, 126, 234, 0.2);
+            color: #8b9fff;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .keyword-tag {
+            background: rgba(118, 75, 162, 0.2);
+            color: #b794f6;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .news-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .news-link:hover {
+            color: #764ba2;
+            gap: 12px;
+        }
+
+        .news-link::after {
+            content: '→';
+            font-size: 1.2em;
+        }
+
+        /* Loading & Empty States */
+        .loading,
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0a0a0;
+        }
+
+        .loading {
+            font-size: 1.5em;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            font-size: 1.2em;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+        }
+
+        .summary-text {
+            line-height: 1.6;
+            color: #e0e0e0;
+            font-size: 1.1em;
+            white-space: pre-wrap;
+        }
+
+        .summarize-btn {
+            background: rgba(102, 126, 234, 0.2);
+            color: #8b9fff;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .summarize-btn:hover {
+            background: rgba(102, 126, 234, 0.4);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Overview Section */
+        .overview-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .overview-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .overview-content {
+            color: #e0e0e0;
+            line-height: 1.8;
+            font-size: 1.05em;
+            white-space: pre-wrap;
+        }
+
+        .overview-loading {
+            text-align: center;
+            color: #a0a0a0;
+            padding: 20px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 News Scraper Dashboard</h1>
+            <p class="subtitle">Stay updated with the latest news, scholarships, and opportunities</p>
+        </header>
+
+        <!-- Statistics -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalItems">-</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalSources">-</div>
+                <div class="stat-label">Sources</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCategories">-</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastUpdated">-</div>
+                <div class="stat-label">Last Updated</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="sourceFilter">Source</label>
+                    <select id="sourceFilter">
+                        <option value="">All Sources</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="daysFilter">Time Range</label>
+                    <select id="daysFilter">
+                        <option value="7">Last 7 days</option>
+                        <option value="14">Last 14 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="searchInput">Search</label>
+                    <input type="text" id="searchInput" placeholder="Search news...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Overview Summary -->
+        <div class="overview-section" id="overviewSection" style="display: none;">
+            <div class="overview-title">
+                🔍 Tổng quan tin tức
+            </div>
+            <div id="overviewContent" class="overview-content">
+                <div class="overview-loading">
+                    <div class="spinner"></div>
+                    Đang phân tích tin tức...
+                </div>
+            </div>
+        </div>
+
+        <!-- News Grid -->
+        <div id="newsContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading news...
+            </div>
+        </div>
+
+        <!-- Summary Modal -->
+        <div class="modal-overlay" id="summaryModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">✨ AI Summary</div>
+                    <button class="close-btn" onclick="closeModal()">×</button>
+                </div>
+                <div id="summaryContent" class="summary-text">
+                    Loading summary...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allNews = [];
+        let filteredNews = [];
+
+        // Initialize
+        async function init() {
+            await loadStatistics();
+            await loadNews();
+            setupEventListeners();
+        }
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/statistics');
+                const stats = await response.json();
+
+                document.getElementById('totalItems').textContent = stats.total_items || 0;
+                document.getElementById('totalSources').textContent = stats.sources ? stats.sources.length : 0;
+                document.getElementById('totalCategories').textContent = stats.categories ? stats.categories.length : 0;
+
+                // Get latest date
+                const dates = Object.keys(stats.by_date || {});
+                if (dates.length > 0) {
+                    document.getElementById('lastUpdated').textContent = dates[0];
+                }
+
+                // Populate filters
+                const sourceFilter = document.getElementById('sourceFilter');
+                if (stats.sources) {
+                    stats.sources.forEach(source => {
+                        const option = document.createElement('option');
+                        option.value = source;
+                        option.textContent = source;
+                        sourceFilter.appendChild(option);
+                    });
+                }
+
+                const categoryFilter = document.getElementById('categoryFilter');
+                if (stats.categories) {
+                    stats.categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category;
+                        option.textContent = category;
+                        categoryFilter.appendChild(option);
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load news
+        async function loadNews() {
+            const source = document.getElementById('sourceFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const daysBack = document.getElementById('daysFilter').value;
+
+            let url = `/api/news?days_back=${daysBack}`;
+            if (source) url += `&source=${source}`;
+            if (category) url += `&category=${category}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                allNews = data.items || [];
+                filteredNews = [...allNews];
+                renderNews();
+            } catch (error) {
+                console.error('Error loading news:', error);
+                document.getElementById('newsContainer').innerHTML = `
+                    <div class="empty-state">
+                        ❌ Error loading news. Please check the console.
+                    </div>
+                `;
+            }
+        }
+
+        // Render news
+        function renderNews() {
+            const container = document.getElementById('newsContainer');
+
+            if (filteredNews.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        📭 No news found. Try adjusting your filters.
+                    </div>
+                `;
+                document.getElementById('overviewSection').style.display = 'none';
+                return;
+            }
+
+            const newsGrid = document.createElement('div');
+            newsGrid.className = 'news-grid';
+
+            filteredNews.forEach(item => {
+                const card = createNewsCard(item);
+                newsGrid.appendChild(card);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(newsGrid);
+
+            // Load overview
+            loadOverview(filteredNews);
+        }
+
+        // Load overview summary
+        async function loadOverview(items) {
+            const overviewSection = document.getElementById('overviewSection');
+            const overviewContent = document.getElementById('overviewContent');
+
+            overviewSection.style.display = 'block';
+            overviewContent.innerHTML = `
+                <div class="overview-loading">
+                    <div class="spinner"></div>
+                    Đang phân tích tin tức...
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/overview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: items })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    overviewContent.innerHTML = `❌ Lỗi: ${data.error}`;
+                } else {
+                    // Parse Markdown and render
+                    overviewContent.innerHTML = marked.parse(data.overview);
+                    // Render LaTeX math
+                    renderMathInElement(overviewContent, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                            { left: '\\[', right: '\\]', display: true },
+                            { left: '\\(', right: '\\)', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            } catch (error) {
+                overviewContent.innerHTML = `❌ Lỗi kết nối: ${error.message}`;
+            }
+        }
+
+        // Create news card
+        function createNewsCard(item) {
+            const card = document.createElement('div');
+            card.className = 'news-card';
+
+            const date = new Date(item.scraped_date).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+
+            const categories = (item.categories || []).map(cat =>
+                `<span class="category-tag">${cat}</span>`
+            ).join('');
+
+            const keywords = (item.keywords_matched || []).slice(0, 3).map(kw =>
+                `<span class="keyword-tag">${kw}</span>`
+            ).join('');
+
+            card.innerHTML = `
+                <div class="news-header">
+                    <span class="source-badge">${item.source}</span>
+                    <span class="date-badge">${date}</span>
+                </div>
+                <div class="news-title">${item.title}</div>
+                ${item.description ? `<div class="news-description">${item.description}</div>` : ''}
+                ${categories || keywords ? `
+                    <div class="news-meta">
+                        ${categories}
+                        ${keywords}
+                    </div>
+                ` : ''}
+                <div style="display: flex; gap: 10px; align-items: center; margin-top: 15px;">
+                    <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="news-link">
+                        Read More
+                    </a>
+                    <button class="summarize-btn" onclick="summarizeNews('${item.title.replace(/'/g, "\\'")}', '${(item.description || '').replace(/'/g, "\\'")}')">
+                        ✨ Summarize
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Summarize News
+        async function summarizeNews(title, description) {
+            const modal = document.getElementById('summaryModal');
+            const content = document.getElementById('summaryContent');
+
+            modal.classList.add('active');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Generating AI summary...
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, description })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    content.innerHTML = `❌ Error: ${data.error}`;
+                } else {
+                    // Parse Markdown and render
+                    content.innerHTML = marked.parse(data.summary);
+                    // Render LaTeX math
+                    renderMathInElement(content, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                            { left: '\\[', right: '\\]', display: true },
+                            { left: '\\(', right: '\\)', display: false }
+                        ],
+                        throwOnError: false
+                    });
+                }
+            } catch (error) {
+                content.innerHTML = `❌ Connection error: ${error.message}`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('summaryModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('summaryModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('summaryModal')) {
+                closeModal();
+            }
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('sourceFilter').addEventListener('change', loadNews);
+            document.getElementById('categoryFilter').addEventListener('change', loadNews);
+            document.getElementById('daysFilter').addEventListener('change', loadNews);
+
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+
+                if (query === '') {
+                    filteredNews = [...allNews];
+                } else {
+                    filteredNews = allNews.filter(item => {
+                        return (
+                            item.title.toLowerCase().includes(query) ||
+                            (item.description && item.description.toLowerCase().includes(query)) ||
+                            (item.keywords_matched && item.keywords_matched.some(kw => kw.toLowerCase().includes(query)))
+                        );
+                    });
+                }
+
+                renderNews();
+            });
+        }
+
+        // Start application
+        init();
+    </script>
+</body>
+
+</html>
